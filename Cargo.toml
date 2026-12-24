@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["crates/venek-core", "crates/venek-android"]
+
+[profile.release]
+strip = true
+lto = true
