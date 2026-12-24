@@ -51,7 +51,7 @@ def both_show_paused():
     home()
     check("widget ukazuje pauzu a zbývající čas", seen("Pozastaveno") and seen(clock), clock)
     shade()
-    check("notifikace ukazuje totéž", seen("Pozastaveno") and seen(f"Zbývá {clock}"), clock)
+    check("notifikace ukazuje totéž", seen("Pozastaveno") and seen(clock), clock)
     home()
 
 

@@ -8,6 +8,26 @@ Jeden stav a jeden typ akcí v Rustu, promítnuté na widget, průběžnou notif
 
 Prototyp na Androidu: Rust jádro timeru, notifikace s tlačítky a widget na plochu. V emulátoru (Android 35) fungují start, pauza, pokračování, stop i konec timeru se zabitým procesem appky a widget ukazuje totéž co notifikace. Na skutečném telefonu to vyzkoušené není.
 
+## Jak se to používá
+
+Appka napíše v Rustu svůj stav, akce a to, co má být vidět venku. Kotlin psát nemusí:
+
+```rust
+impl Surface for Timer {
+    type Action = Action;
+
+    fn reduce(&self, action: Action, now: Millis) -> Self { /* nový stav */ }
+
+    fn view(&self) -> View { /* nadpis, odpočet, tlačítka, budík */ }
+}
+
+venek::export!(Timer);
+```
+
+Celý příklad je v [examples/timer/src/lib.rs](examples/timer/src/lib.rs). Androidí část je knihovna v `android/venek`.
+
+Zatím to má pevný vzhled: nadpis, čas nebo text a nejvýš dvě tlačítka na widgetu (tři v notifikaci).
+
 ## Spuštění
 
 ```powershell

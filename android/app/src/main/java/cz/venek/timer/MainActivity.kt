@@ -2,7 +2,6 @@ package cz.venek.timer
 
 import android.Manifest
 import android.app.Activity
-import android.appwidget.AppWidgetManager
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,16 +11,19 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import cz.venek.Frame
+import cz.venek.Venek
+import cz.venek.VenekWidget
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
-    private var state: State? = null
+    private var frame: Frame? = null
     private val handler = Handler(Looper.getMainLooper())
 
     /** Jen překresluje text a po uplynutí času nebo změně zvenku si sáhne pro stav. */
     private val tick = object : Runnable {
         override fun run() {
-            apply("sync", state?.revision)
+            apply("sync", frame?.revision)
             handler.postDelayed(this, 500)
         }
     }
@@ -37,25 +39,18 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             addView(status)
         }
-        listOf(
-            "25 minut" to "start:25",
-            "1 minuta" to "start:1",
-            "Pauza" to "pause",
-            "Pokračovat" to "resume",
-            "Stop" to "stop",
-        ).forEach { (label, action) ->
+        fun button(label: String, onClick: () -> Unit) {
             layout.addView(Button(this).apply {
                 text = label
-                setOnClickListener { apply(action) }
+                setOnClickListener { onClick() }
             })
         }
-        layout.addView(Button(this).apply {
-            text = "Přidat widget na plochu"
-            setOnClickListener {
-                getSystemService(AppWidgetManager::class.java)
-                    .requestPinAppWidget(TimerWidget.component(context), null, null)
-            }
-        })
+        button("25 minut") { apply("start:25") }
+        button("1 minuta") { apply("start:1") }
+        button("Pauza") { apply("pause") }
+        button("Pokračovat") { apply("resume") }
+        button("Stop") { apply("stop") }
+        button("Přidat widget na plochu") { VenekWidget.pin(this) }
         setContentView(layout)
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -67,7 +62,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        state = null // po návratu (i po udělení oprávnění) vše překreslit
+        frame = null // po návratu (i po udělení oprávnění) vše překreslit
         tick.run()
     }
 
@@ -77,13 +72,14 @@ class MainActivity : Activity() {
     }
 
     private fun apply(action: String, shown: Long? = null) {
-        state = Core.run(this, action, shown = shown) ?: return
-        val current = state ?: return
-        status.text = when (current.status) {
-            "running" -> Surfaces.clock((current.endsAt - System.currentTimeMillis()).coerceAtLeast(0))
-            "paused" -> "Pauza ${Surfaces.clock(current.remaining)}"
-            "finished" -> "Hotovo"
-            else -> "Připraven"
+        val current = Venek.run(this, action, shown = shown) ?: return
+        frame = current
+        val countdown = current.countdownTo
+        status.text = if (countdown != null) {
+            val seconds = ((countdown - System.currentTimeMillis()).coerceAtLeast(0) + 999) / 1000
+            "%d:%02d".format(seconds / 60, seconds % 60)
+        } else {
+            "${current.title}\n${current.text.orEmpty()}"
         }
     }
 }

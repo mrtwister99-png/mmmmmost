@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 
 Set-Location $root
-cargo ndk -t x86_64 -t arm64-v8a --platform 26 -o android/app/src/main/jniLibs build --release -p venek-android
+cargo ndk -t x86_64 -t arm64-v8a --platform 26 -o android/app/src/main/jniLibs build --release -p venek-timer
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 Set-Location "$root/android"

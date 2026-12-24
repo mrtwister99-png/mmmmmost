@@ -3,22 +3,21 @@
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
+    android:background="@drawable/venek_widget_background"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="8dp">
 
     <TextView
-        android:id="@+id/widget_title"
+        android:id="@+id/venek_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Připraven"
         android:textColor="#C9D1E0"
         android:textSize="14sp" />
 
     <!-- Běžící odpočet kreslí systém, appka kvůli němu neběží. -->
     <Chronometer
-        android:id="@+id/widget_countdown"
+        android:id="@+id/venek_countdown"
         android:visibility="gone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -26,8 +25,7 @@
         android:textSize="30sp" />
 
     <TextView
-        android:id="@+id/widget_time"
-        android:text="25:00"
+        android:id="@+id/venek_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="#FFFFFF"
@@ -39,16 +37,14 @@
         android:orientation="horizontal">
 
         <Button
-            android:id="@+id/widget_first"
+            android:id="@+id/venek_first"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="Start" />
+            android:layout_height="40dp" />
 
         <Button
-            android:id="@+id/widget_second"
+            android:id="@+id/venek_second"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:visibility="gone" />
+            android:layout_marginStart="8dp" />
     </LinearLayout>
 </LinearLayout>

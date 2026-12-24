@@ -7,10 +7,15 @@ Ověřeno prototypem v emulátoru, kromě adaptérů a iOS.
 Akce je data, ne closure. Logika je jedna čistá funkce v Rustu, kterou jde zavolat z appky i z nativního receiveru, když appka neběží.
 
 ```rust
-enum Action { Start { minutes: u32 }, Pause, Resume, Stop }
-
-fn reduce(state: State, action: Action, seen: Option<u64>, now: Millis) -> State;
+trait Surface {
+    type Action: FromStr;
+    fn reduce(&self, action: Self::Action, now: Millis) -> Self; // čistá funkce
+    fn sync(&self, now: Millis) -> Self;                          // dožene uplynulý čas
+    fn view(&self) -> View;                                       // co ukázat venku
+}
 ```
+
+Appka dodá jen tenhle trait. Úložiště, revize a kreslení venku dělá knihovna.
 
 ## Cesta klepnutí na Androidu
 
@@ -36,13 +41,15 @@ tlačítko ve widgetu nebo notifikaci
 
 | Modul | Obsah |
 | --- | --- |
-| `venek-core` | stav, akce, `reduce`, úložiště; testy bez telefonu |
-| `venek-android` | JNI vrstva |
-| `android/` | Kotlin: receiver, notifikace, widget (`RemoteViews`), budík |
-| `venek-tauri` | až po úspěšném prototypu |
+| `crates/venek` | `Surface`, `View`, úložiště, JNI a makro `export!` |
+| `android/venek` | Kotlin knihovna: receivery, notifikace, widget, budík |
+| `examples/timer` | focus timer: celá logika v Rustu |
+| `android/app` | ukázková appka, jen obrazovka s tlačítky |
+| `venek-tauri` | zatím není |
 
 ## Známá omezení
 
+- Přepsání tiché notifikace hlasitou nezazvoní (našel to test na telefonu). Upozornění má proto vlastní ID.
 - `File::lock` ze standardní knihovny Rustu na Androidu vrací „lock() not supported“; používáme `flock` z `libc`. Testy na PC tohle neodhalí.
 - Dokud notifikace ukazuje tikající odpočet, `uiautomator` obrazovku nepřečte, test proto klepe podle souřadnic.
 - Konec timeru se počítá podle hodin telefonu, ruční změna času ho posune.

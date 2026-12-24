@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/venek-core", "crates/venek-android"]
+members = ["crates/venek", "examples/timer"]
 
 [profile.release]
 strip = true

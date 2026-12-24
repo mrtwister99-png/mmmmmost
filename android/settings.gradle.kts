@@ -12,4 +12,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "venek-timer"
-include(":app")
+include(":venek", ":app")

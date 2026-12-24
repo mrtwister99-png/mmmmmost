@@ -5,7 +5,7 @@ Spuštění: python scripts/test_pauza.py
 """
 import time
 
-from zarizeni import APP, adb, alarms, check, find, kill, state, tap, tap_running
+from zarizeni import APP, adb, adb_events_clear, alarms, check, find, kill, state, tap, tap_running
 
 adb("input", "keyevent", "KEYCODE_WAKEUP")
 adb("wm", "dismiss-keyguard")
@@ -47,6 +47,10 @@ tap("1 minuta")
 adb("input", "keyevent", "KEYCODE_HOME")
 time.sleep(2)
 kill()
+adb_events_clear()
 time.sleep(65)
 check("konec zazvonil se zavřenou appkou", state()["status"] == "finished", state())
+events = adb("logcat", "-b", "events", "-d")
+ring = [line for line in events.splitlines() if "notification_alert" in line and APP in line]
+check("konec upozornil (zvuk nebo vibrace)", bool(ring), ring[-1:] )
 print("Vše prošlo.")

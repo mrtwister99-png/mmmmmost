@@ -217,21 +217,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
-name = "venek-android"
+name = "venek"
 version = "0.0.1"
 dependencies = [
  "jni",
- "serde_json",
- "venek-core",
-]
-
-[[package]]
-name = "venek-core"
-version = "0.0.1"
-dependencies = [
  "libc",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "venek-timer"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "venek",
 ]
 
 [[package]]

@@ -1,16 +1,17 @@
-//! JNI vrstva. Jediná funkce: proveď akci a vrať stav jako JSON.
+//! JNI vrstva. Appka ji zapojí makrem [`export!`](crate::export).
 
-use jni::JNIEnv;
-use jni::objects::{JClass, JString};
+use crate::Surface;
 use jni::sys::{jlong, jstring};
 use std::path::Path;
 
-/// `Core.dispatch` v Kotlinu. `seen < 0` znamená „bez revize“.
-/// Při chybě vrací `{"error": "..."}`.
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_cz_venek_timer_Core_dispatch<'local>(
+pub use jni::JNIEnv;
+pub use jni::objects::{JClass, JString};
+pub use jni::sys;
+
+/// Provede akci a vrátí `Frame` jako JSON, při chybě `{"error": "..."}`.
+/// `seen < 0` znamená „bez revize“.
+pub fn dispatch<'local, S: Surface>(
     mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
     dir: JString<'local>,
     action: JString<'local>,
     seen: jlong,
@@ -19,13 +20,13 @@ pub extern "system" fn Java_cz_venek_timer_Core_dispatch<'local>(
     let result = (|| -> Result<String, Box<dyn std::error::Error>> {
         let dir: String = env.get_string(&dir)?.into();
         let action: String = env.get_string(&action)?.into();
-        let state = venek_core::dispatch(
+        let frame = crate::dispatch::<S>(
             Path::new(&dir),
-            action.parse()?,
+            &action,
             u64::try_from(seen).ok(),
             u64::try_from(now)?,
         )?;
-        Ok(serde_json::to_string(&state)?)
+        Ok(serde_json::to_string(&frame)?)
     })();
 
     let json = result

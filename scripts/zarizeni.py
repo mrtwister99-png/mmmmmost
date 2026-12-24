@@ -75,3 +75,8 @@ def check(name, ok, detail=""):
     print(("OK   " if ok else "CHYBA"), name, detail)
     if not ok:
         sys.exit(1)
+
+
+def adb_events_clear():
+    """Vyprázdní systémový log událostí, ať se v něm hledá jen to nové."""
+    adb("logcat", "-b", "events", "-c")
