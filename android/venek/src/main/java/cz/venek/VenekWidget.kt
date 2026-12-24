@@ -41,6 +41,10 @@ class VenekWidget : AppWidgetProvider() {
                 views.setChronometer(R.id.venek_countdown, base, null, true)
             }
 
+            val progress = frame.progress
+            views.setViewVisibility(R.id.venek_progress, if (progress != null) View.VISIBLE else View.GONE)
+            if (progress != null) views.setProgressBar(R.id.venek_progress, progress.total, progress.done, false)
+
             SLOTS.forEachIndexed { index, id ->
                 val button = frame.buttons.getOrNull(index)
                 views.setViewVisibility(id, if (button == null) View.GONE else View.VISIBLE)

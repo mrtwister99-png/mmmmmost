@@ -6,49 +6,63 @@ Jeden stav a jeden typ akcí v Rustu, promítnuté na widget, průběžnou notif
 
 ## Stav
 
-Prototyp na Androidu: Rust jádro timeru, notifikace s tlačítky a widget na plochu. V emulátoru (Android 35) fungují start, pauza, pokračování, stop i konec timeru se zabitým procesem appky a widget ukazuje totéž co notifikace. Na skutečném telefonu to vyzkoušené není.
+Prototyp: knihovna pro Android a dvě ukázkové appky. V emulátoru (Android 35) obě fungují i se zabitým procesem. Timer je vyzkoušený i na skutečném telefonu (tlačítka, widget, restart, upozornění na konci), trénink zatím jen v emulátoru.
 
-## Jak se to používá
+## Založ si vlastní appku
 
-Appka napíše v Rustu svůj stav, akce a to, co má být vidět venku. Kotlin psát nemusí:
+Potřebuješ:
 
-```rust
-impl Surface for Timer {
-    type Action = Action;
+- [Rust](https://rustup.rs) a cíle pro Android: `rustup target add aarch64-linux-android x86_64-linux-android`
+- [cargo-ndk](https://github.com/bbqsrc/cargo-ndk): `cargo install cargo-ndk`
+- Android SDK a NDK (nejsnáz přes Android Studio), proměnnou `ANDROID_HOME`
+- JDK 21
 
-    fn reduce(&self, action: Action, now: Millis) -> Self { /* nový stav */ }
+Vyzkoušeno na Windows. Na Linuxu a macOS by to mělo fungovat stejně, zatím to nikdo neověřil.
 
-    fn view(&self) -> View { /* nadpis, odpočet, tlačítka, budík */ }
-}
+Naklonuj repozitář a v něm:
 
-venek::export!(Timer);
+```powershell
+cargo venek new cajovar --label "Čajovar"
 ```
 
-Celý příklad je v [examples/timer/src/lib.rs](examples/timer/src/lib.rs). Androidí část je knihovna v `android/venek`.
+```powershell
+cargo venek build cajovar
+```
 
-Zatím to má pevný vzhled: nadpis, čas nebo text a nejvýš dvě tlačítka na widgetu (tři v notifikaci).
+```powershell
+adb install -r android/cajovar/build/outputs/apk/debug/cajovar-debug.apk
+```
 
-## Spuštění
+První sestavení stáhne Gradle a androidí knihovny, trvá proto déle.
+
+Appka hned funguje: obrazovka, notifikace, widget i budík. Upravuješ jen `examples/cajovar/src/lib.rs`, Kotlin psát nemusíš:
+
+- **stav** appky (enum nebo struct), ukládá se sám
+- **akce**, které jde poslat tlačítkem nebo budíkem
+- `reduce`: nový stav po akci
+- `view`: nadpis, text nebo odpočet, průběh, tlačítka, budík
+
+Ukázky: [timer](examples/timer/src/lib.rs) a [trénink](examples/workout/src/lib.rs).
+
+Zatím platí: vzhled je pevný, widget ukáže dvě tlačítka a notifikace tři, jen Android, a appka musí zůstat uvnitř tohoto repozitáře.
+
+## Testy
 
 ```powershell
 cargo test
 ```
 
-```powershell
-.\scripts\build.ps1
-```
-
-Se spuštěným emulátorem, nainstalovanou appkou a povolenými notifikacemi:
+Testy na emulátoru čekají nainstalovanou appku a povolené notifikace:
 
 ```powershell
 python scripts/test_pauza.py
 ```
 
-Pro test widgetu nejdřív přidej widget tlačítkem v appce. Souřadnice a stránku plochy v testu případně uprav:
-
 ```powershell
-python scripts/test_widget.py
+python scripts/test_trenink.py
 ```
+
+Pro `scripts/test_widget.py` nejdřív přidej widget timeru tlačítkem v appce. Souřadnice v testech odpovídají emulátoru 1080x2400.
 
 ## Dokumenty
 

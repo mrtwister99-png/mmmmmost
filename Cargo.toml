@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/venek", "examples/timer"]
+members = ["crates/*", "examples/*"]
 
 [profile.release]
 strip = true

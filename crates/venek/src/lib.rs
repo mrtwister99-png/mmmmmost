@@ -17,7 +17,7 @@ use std::str::FromStr;
 pub type Millis = u64;
 
 /// Vystaví typ se [`Surface`] pro `cz.venek.Venek` v Kotlinu.
-/// Knihovna appky se musí jmenovat `venek_app`.
+/// Jméno sestavené knihovny patří v manifestu do `venek.library`.
 #[macro_export]
 macro_rules! export {
     ($surface:ty) => {
@@ -60,6 +60,7 @@ pub struct View {
     pub text: Option<String>,
     /// Odpočet do tohoto času kreslí systém, místo `text`.
     pub countdown_to: Option<Millis>,
+    pub progress: Option<Progress>,
     pub notification: Notification,
     /// Notifikace ukáže nejvýš tři, widget dvě.
     pub buttons: Vec<Button>,
@@ -90,6 +91,13 @@ impl Button {
             action: action.into(),
         }
     }
+}
+
+/// Kolik z celku je hotovo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct Progress {
+    pub done: u32,
+    pub total: u32,
 }
 
 /// Budík: v daný čas pošli akci.

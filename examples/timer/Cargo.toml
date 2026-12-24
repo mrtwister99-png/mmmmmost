@@ -6,7 +6,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [lib]
-name = "venek_app"
+name = "venek_timer"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]

@@ -80,6 +80,7 @@ internal object Surfaces {
         } else {
             builder.setContentText(frame.text).setShowWhen(false)
         }
+        frame.progress?.let { builder.setProgress(it.total, it.done, false) }
         frame.buttons.take(3).forEachIndexed { index, button ->
             val intent = broadcast(context, "button$index", button.action, frame.revision)
             builder.addAction(SystemNotification.Action.Builder(null, button.label, intent).build())

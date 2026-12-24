@@ -75,7 +75,10 @@ impl Surface for Timer {
             Timer::Idle => View {
                 title: "Připraven".into(),
                 text: Some("25:00".into()),
-                buttons: vec![Button::new("Start", "start:25")],
+                buttons: vec![
+                    Button::new("25 minut", "start:25"),
+                    Button::new("1 minuta", "start:1"),
+                ],
                 ..View::default()
             },
             Timer::Running { ends_at } => View {

@@ -9,7 +9,7 @@ from zarizeni import APP, adb, adb_events_clear, alarms, check, find, kill, stat
 
 adb("input", "keyevent", "KEYCODE_WAKEUP")
 adb("wm", "dismiss-keyguard")
-adb("am", "start", "-W", "-n", f"{APP}/.MainActivity")
+adb("am", "start", "-W", "-n", f"{APP}/cz.venek.VenekActivity")
 tap("25 minut")
 started = state()
 check("timer běží", started["status"] == "running", started)
@@ -42,7 +42,7 @@ check("budík je zrušený", alarms() == 0, alarms())
 adb("cmd", "statusbar", "collapse")
 
 # budík se zavřenou appkou
-adb("am", "start", "-W", "-n", f"{APP}/.MainActivity")
+adb("am", "start", "-W", "-n", f"{APP}/cz.venek.VenekActivity")
 tap("1 minuta")
 adb("input", "keyevent", "KEYCODE_HOME")
 time.sleep(2)

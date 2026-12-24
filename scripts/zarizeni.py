@@ -19,6 +19,16 @@ def adb(*args):
     ).stdout.strip()
 
 
+# Nadpisy notifikací, které se dají rozbalit tahem dolů.
+COLLAPSIBLE = [
+    "Soustředění běží",
+    "Pozastaveno",
+    "Série 1 z 3",
+    "Série 2 z 3",
+    "Série 3 z 3",
+]
+
+
 def find(label):
     """Střed prvku s daným textem na obrazovce, nebo None."""
     # Tikající odpočet občas výpis shodí ("could not get idle state").
@@ -41,7 +51,7 @@ def tap(label):
             time.sleep(2)
             return
         # sbalená notifikace tlačítka neukazuje
-        title = find("Soustředění běží") or find("Pozastaveno")
+        title = next(filter(None, map(find, COLLAPSIBLE)), None)
         if title:
             x, y = map(str, title)
             adb("input", "swipe", x, y, x, str(int(y) + 400), "300")

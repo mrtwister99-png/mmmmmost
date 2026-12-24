@@ -2,10 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:label="Venek Timer"
+        android:label="{{label}}"
         android:theme="@android:style/Theme.DeviceDefault">
 
-        <activity android:name=".MainActivity" android:exported="true">
+        <meta-data android:name="venek.library" android:value="venek_{{name}}" />
+
+        <activity android:name="cz.venek.VenekActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

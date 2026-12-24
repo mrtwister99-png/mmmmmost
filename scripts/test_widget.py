@@ -12,13 +12,7 @@ from zarizeni import APP, adb, alarms, check, find, kill, state, tap, tap_runnin
 # tlačítka běžícího widgetu jsou daná souřadnicemi (1080x2400, Android 35).
 # O kolik stránek vpravo od první stránky plochy widget leží (emulátor: 1).
 WIDGET_PAGE = 1
-START = (333, 615)
 PAUSE = (207, 615)
-
-
-def press(point):
-    adb("input", "tap", str(point[0]), str(point[1]))
-    time.sleep(3)
 
 
 def home():
@@ -42,7 +36,7 @@ def seen(label):
 
 
 def open_app():
-    adb("am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    adb("am", "start", "-W", "-n", f"{APP}/cz.venek.VenekActivity")
 
 
 def both_show_paused():
@@ -58,17 +52,14 @@ def both_show_paused():
 adb("input", "keyevent", "KEYCODE_WAKEUP")
 adb("wm", "dismiss-keyguard")
 home()
-open_app()
-tap("Stop")
-home()
-
 kill()
-press(START)
+tap("25 minut")
 check("start z widgetu se zavřenou appkou", state()["status"] == "running", state())
 check("budík je naplánovaný", alarms() == 1)
 
 kill()
-press(PAUSE)
+adb("input", "tap", str(PAUSE[0]), str(PAUSE[1]))
+time.sleep(3)
 check("pauza z widgetu", state()["status"] == "paused", state())
 check("budík je zrušený", alarms() == 0)
 both_show_paused()

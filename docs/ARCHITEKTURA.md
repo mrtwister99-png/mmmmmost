@@ -43,8 +43,9 @@ tlačítko ve widgetu nebo notifikaci
 | --- | --- |
 | `crates/venek` | `Surface`, `View`, úložiště, JNI a makro `export!` |
 | `android/venek` | Kotlin knihovna: receivery, notifikace, widget, budík |
-| `examples/timer` | focus timer: celá logika v Rustu |
-| `android/app` | ukázková appka, jen obrazovka s tlačítky |
+| `examples/timer`, `examples/workout` | ukázkové appky: celá logika v Rustu |
+| `android/timer`, `android/workout` | jen manifest a build, žádný Kotlin |
+| `crates/cargo-venek` | `cargo venek new` a `cargo venek build` |
 | `venek-tauri` | zatím není |
 
 ## Známá omezení

@@ -4,5 +4,5 @@ __pycache__/
 /android/.kotlin
 /android/build
 /android/*/build
-/android/app/src/main/jniLibs
+/android/*/src/main/jniLibs
 /android/local.properties

@@ -1,6 +1,7 @@
 package cz.venek
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.util.Log
 import org.json.JSONObject
 
@@ -8,12 +9,15 @@ data class Button(val label: String, val action: String)
 
 data class Wake(val at: Long, val action: String)
 
+data class Progress(val done: Int, val total: Int)
+
 /** Co má být vidět venku. Popisuje to Rust, tady se to jen kreslí. */
 data class Frame(
     val revision: Long,
     val title: String,
     val text: String?,
     val countdownTo: Long?,
+    val progress: Progress?,
     /** `hidden`, `ongoing` nebo `alert`. */
     val notification: String,
     val buttons: List<Button>,
@@ -24,9 +28,17 @@ data class Frame(
 object Venek {
     private const val TAG = "venek"
 
-    init {
-        // Knihovna appky: její Rust se `venek::export!`.
-        System.loadLibrary("venek_app")
+    private var loaded = false
+
+    /** Jméno Rust knihovny appky je v manifestu pod `venek.library`. */
+    @Synchronized
+    private fun load(context: Context) {
+        if (loaded) return
+        val info = context.packageManager.getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
+        System.loadLibrary(
+            requireNotNull(info.metaData?.getString("venek.library")) { "V manifestu chybí venek.library" },
+        )
+        loaded = true
     }
 
     @JvmStatic
@@ -37,6 +49,7 @@ object Venek {
      * S `shown` překreslí jen tehdy, když se revize od té zobrazené liší.
      */
     fun run(context: Context, action: String, seen: Long = -1, shown: Long? = null): Frame? {
+        load(context)
         val json = dispatch(context.filesDir.path, action, seen, System.currentTimeMillis())
         val o = JSONObject(json)
         if (o.has("error")) {
@@ -59,6 +72,7 @@ object Venek {
             title = view.getString("title"),
             text = if (view.isNull("text")) null else view.getString("text"),
             countdownTo = if (view.isNull("countdown_to")) null else view.getLong("countdown_to"),
+            progress = view.optJSONObject("progress")?.let { Progress(it.getInt("done"), it.getInt("total")) },
             notification = view.getString("notification"),
             buttons = List(buttons.length()) {
                 val button = buttons.getJSONObject(it)

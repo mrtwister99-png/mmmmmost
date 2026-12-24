@@ -1,0 +1,14 @@
+[package]
+name = "venek-workout"
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "venek_workout"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+venek = { path = "../../crates/venek" }
+serde = { version = "1", features = ["derive"] }
