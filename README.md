@@ -41,3 +41,9 @@ python scripts/test_widget.py
 - reklamy, nákupy, přihlášení
 - iOS (na Windows ho nejde sestavit, potřebuje Mac)
 - vlastní UI framework
+
+## Licence
+
+Volitelně [MIT](LICENSE-MIT) nebo [Apache 2.0](LICENSE-APACHE).
+
+Pokud výslovně neuvedeš jinak, každý příspěvek, který pošleš k zařazení do projektu, je pod oběma licencemi bez dalších podmínek.
